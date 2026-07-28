@@ -1011,3 +1011,47 @@ select {
     display: none !important;
   }
 }
+
+/* Report title block (issue #116) — project fields under the report heading,
+   so a printed sheet can be filed into an order documentation folder. */
+.report-title-block {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.report-title-block__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.15rem 0;
+}
+
+.report-title-block dt {
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.report-title-block dd {
+  margin: 0;
+  font-weight: 600;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+/* Empty field: leave a rule so the printed sheet can be completed by hand. */
+.report-title-block__blank {
+  flex: 1;
+  border-bottom: 1px solid #cbd5e1;
+  min-height: 1em;
+}
+
+.report-metadata-grid {
+  display: grid;
+  gap: 0.75rem;
+}

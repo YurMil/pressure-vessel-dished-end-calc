@@ -3,6 +3,8 @@ import { getDrawingMetrics, getHeadPath, getNozzleDrawing } from '../lib/drawing
 import type { CalculationResult, CalculatorConfig, ParsedNozzle } from '../types';
 import { Icon } from './Icon';
 import { SvgDimension } from './SvgDimension';
+import { ReportTitleBlock } from './ReportTitleBlock';
+import type { ReportMetadata } from '../lib/reportMetadata';
 
 interface ReportViewProps {
   config: CalculatorConfig;
@@ -10,9 +12,11 @@ interface ReportViewProps {
   nozzles: ParsedNozzle[];
   isOpen: boolean;
   onClose: () => void;
+  /** Project fields for the title block; omitted when left empty (issue #116). */
+  metadata?: ReportMetadata | null;
 }
 
-export function ReportView({ config, calculated, nozzles, isOpen, onClose }: ReportViewProps) {
+export function ReportView({ config, calculated, nozzles, isOpen, onClose, metadata }: ReportViewProps) {
   const metrics = getDrawingMetrics(config, calculated);
   const { center, printMinX, printMinY, printWidth, printHeight, printViewBox, printFontSize } = metrics;
   const width = config.diameterOuter;
@@ -47,11 +51,12 @@ export function ReportView({ config, calculated, nozzles, isOpen, onClose }: Rep
             <h2>Dished Head Specification and QC</h2>
           </div>
           <div className="report-meta">
-            <div>Job No: ________________</div>
             <div>Date: {new Date().toLocaleDateString()}</div>
             <div className="report-version">v{APP_VERSION}</div>
           </div>
         </div>
+
+        <ReportTitleBlock metadata={metadata} />
 
         <div className="report-grid">
           <section>

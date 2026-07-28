@@ -7,11 +7,18 @@ import { EdgePrepPreview } from './components/EdgePrepPreview';
 import { Field, NumberField } from './components/Field';
 import { Icon } from './components/Icon';
 import { PreviewPanel } from './components/PreviewPanel';
+import { ReportMetadataPanel } from './components/ReportMetadataPanel';
 import { ReportView } from './components/ReportView';
 import { StepExportPanel } from './components/StepExportPanel';
 import { calculateBlank, getDefaultTrimAllowance } from './lib/blankCalculations';
 import { calculateApproxVolume, calculateGeometry } from './lib/calculations';
 import { validateForm } from './lib/validation';
+import {
+  EMPTY_REPORT_METADATA,
+  loadReportMetadata,
+  saveReportMetadata,
+  type ReportMetadata,
+} from './lib/reportMetadata';
 import { initShareLink, reportShareState } from './shareLink';
 import type { BlankOptionsForm, CalculatorForm, NozzleForm } from './types';
 
@@ -22,6 +29,9 @@ function App() {
   const [blankForm, setBlankForm] = useState<BlankOptionsForm>(DEFAULT_BLANK_OPTIONS_FORM);
   const [nozzles, setNozzles] = useState<NozzleForm[]>([]);
   const [reportMode, setReportMode] = useState<'qc' | 'blank' | null>(null);
+  // Project fields for the report title block (issue #116). Read from storage
+  // after mount so the first render matches on every environment.
+  const [reportMetadata, setReportMetadata] = useState<ReportMetadata>(EMPTY_REPORT_METADATA);
   const [isEdgePrepDetailOpen, setIsEdgePrepDetailOpen] = useState(false);
   const printTriggeredRef = useRef(false);
 
@@ -41,6 +51,15 @@ function App() {
   useEffect(() => {
     reportShareState({ form, blankForm, nozzles });
   }, [form, blankForm, nozzles]);
+
+  useEffect(() => {
+    setReportMetadata(loadReportMetadata());
+  }, []);
+
+  const handleReportMetadataChange = (next: ReportMetadata) => {
+    setReportMetadata(next);
+    saveReportMetadata(next);
+  };
 
   const validation = useMemo(() => validateForm(form, nozzles, blankForm), [blankForm, form, nozzles]);
   const calculated = useMemo(
@@ -436,6 +455,7 @@ function App() {
               <div className="content-stack">
                 <PreviewPanel config={validation.config} calculated={calculated} nozzles={validation.nozzles} volumeM3={volumeM3} />
                 <StepExportPanel config={validation.config} nozzles={validation.nozzles} isEnabled={validation.isValid} />
+                <ReportMetadataPanel value={reportMetadata} onChange={handleReportMetadataChange} />
                 {blankCalculated ? (
                   <BlankModulePanel config={validation.config} calculated={calculated} blank={blankCalculated} />
                 ) : (
@@ -464,6 +484,7 @@ function App() {
           nozzles={validation.nozzles}
           isOpen={reportMode === 'qc'}
           onClose={() => setReportMode(null)}
+          metadata={reportMetadata}
         />
       )}
 
@@ -476,6 +497,7 @@ function App() {
           nozzles={validation.nozzles}
           isOpen={reportMode === 'blank'}
           onClose={() => setReportMode(null)}
+          metadata={reportMetadata}
         />
       )}
 

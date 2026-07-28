@@ -2,6 +2,8 @@ import { APP_VERSION } from '../constants';
 import type { BlankCalculationResult, BlankOptions, CalculationResult, CalculatorConfig, ParsedNozzle } from '../types';
 import { CuttingMap, ThicknessMap } from './BlankModulePanel';
 import { Icon } from './Icon';
+import { ReportTitleBlock } from './ReportTitleBlock';
+import type { ReportMetadata } from '../lib/reportMetadata';
 
 interface BlankReportViewProps {
   config: CalculatorConfig;
@@ -11,13 +13,15 @@ interface BlankReportViewProps {
   nozzles: ParsedNozzle[];
   isOpen: boolean;
   onClose: () => void;
+  /** Project fields for the title block; omitted when left empty (issue #116). */
+  metadata?: ReportMetadata | null;
 }
 
 const formatMm = (value: number) => value.toFixed(1);
 const formatKg = (value: number) => value.toFixed(1);
 const formatAreaM2 = (valueMm2: number) => (valueMm2 / 1_000_000).toFixed(3);
 
-export function BlankReportView({ config, calculated, blankOptions, blank, nozzles, isOpen, onClose }: BlankReportViewProps) {
+export function BlankReportView({ config, calculated, blankOptions, blank, nozzles, isOpen, onClose, metadata }: BlankReportViewProps) {
   return (
     <div className={`report-overlay ${isOpen ? 'report-overlay--open' : ''}`}>
       <div className="report-toolbar print-hidden">
@@ -44,11 +48,12 @@ export function BlankReportView({ config, calculated, blankOptions, blank, nozzl
             <h2>Cutting Layout and Estimated Thickness Map</h2>
           </div>
           <div className="report-meta">
-            <div>Job No: ________________</div>
             <div>Date: {new Date().toLocaleDateString()}</div>
             <div className="report-version">v{APP_VERSION}</div>
           </div>
         </div>
+
+        <ReportTitleBlock metadata={metadata} />
 
         <div className="report-grid">
           <section>
